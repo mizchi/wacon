@@ -321,7 +321,12 @@ fn Cpu::read_cstring(self : Cpu, addr : Int64) -> String {
 /// offset 24: st_uid (4)
 /// offset 28: st_gid (4)
 /// offset 48: st_size (8)
-fn Cpu::write_stat(self : Cpu, addr : Int64, mode : Int, size : Int) -> Unit {
+fn Cpu::write_stat(
+  self : Cpu,
+  addr : Int64,
+  mode : Int32,
+  size : Int32,
+) -> Unit {
   // Zero out the struct (128 bytes)
   for i in 0..<128 {
     self.store_u8(addr + i.to_int64(), 0L)
@@ -336,10 +341,10 @@ fn Cpu::write_stat(self : Cpu, addr : Int64, mode : Int, size : Int) -> Unit {
 /// getdents64 syscall implementation
 fn Cpu::sys_getdents64(
   self : Cpu,
-  fd : Int,
+  fd : Int32,
   buf : Int64,
-  buf_size : Int,
-) -> Int {
+  buf_size : Int32,
+) -> Int32 {
   let entries = self.vfs.readdir(fd)
   if entries.length() == 0 {
     return 0
@@ -359,7 +364,7 @@ fn Cpu::sys_getdents64(
     self.store_u64(base, (i + 1).to_int64()) // d_ino
     self.store_u64(base + 8L, (i + 1).to_int64()) // d_off
     self.store_u16(base + 16L, reclen.to_int64()) // d_reclen
-    let d_type : Int = match itype {
+    let d_type : Int32 = match itype {
       File => 8 // DT_REG
       Dir => 4 // DT_DIR
       Symlink => 10 // DT_LNK
@@ -379,7 +384,7 @@ fn Cpu::sys_getdents64(
 }
 
 ///|
-fn Cpu::read_string(self : Cpu, addr : Int64, len : Int) -> String {
+fn Cpu::read_string(self : Cpu, addr : Int64, len : Int32) -> String {
   let bytes : Array[Byte] = []
   let base = addr.to_int()
   for i in 0..<len {

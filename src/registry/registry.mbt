@@ -66,7 +66,7 @@ pub async fn fetch_manifest(
 ) -> @types.Manifest? {
   let url = manifest_url(image)
   println("  Manifest URL: " + url)
-  let headers : Map[String, String] = {
+  let headers : Map[@http.CaseInsensitiveString, String] = {
     "Accept": @types.oci_manifest_media_type +
     ", application/vnd.docker.distribution.manifest.v2+json",
     "Authorization": "Bearer " + token,
@@ -142,7 +142,7 @@ pub async fn fetch_manifest_by_digest(
     "/manifests/" +
     digest
   println("  Fetching manifest by digest: " + digest)
-  let headers : Map[String, String] = {
+  let headers : Map[@http.CaseInsensitiveString, String] = {
     "Accept": @types.oci_manifest_media_type +
     ", application/vnd.docker.distribution.manifest.v2+json",
     "Authorization": "Bearer " + token,
@@ -165,7 +165,7 @@ async fn read_all_bytes(client : @http.Client) -> Bytes {
     chunks.push(chunk)
   }
   // Concatenate all chunks
-  let mut result = Bytes::new(0)
+  let mut result = b""
   for chunk in chunks {
     result = result.add(chunk)
   }
@@ -174,7 +174,10 @@ async fn read_all_bytes(client : @http.Client) -> Bytes {
 
 ///|
 /// Fetch URL and return raw bytes (following redirects)
-async fn fetch_bytes(url : String, headers : Map[String, String]) -> Bytes? {
+async fn fetch_bytes(
+  url : String,
+  headers : Map[@http.CaseInsensitiveString, String],
+) -> Bytes? {
   let (resp, client) = @http.get_stream(url, headers~)
   if resp.code == 307 || resp.code == 301 || resp.code == 302 {
     client.close()
@@ -221,7 +224,9 @@ pub async fn fetch_blob(
   }
   let url = blob_url(image, digest)
   println("  Fetching blob: " + digest)
-  let headers : Map[String, String] = { "Authorization": "Bearer " + token }
+  let headers : Map[@http.CaseInsensitiveString, String] = {
+    "Authorization": "Bearer " + token,
+  }
   match fetch_bytes(url, headers) {
     None => {
       println("  Blob fetch failed")
@@ -254,11 +259,11 @@ pub async fn pull(
     Some(m) => m
     None => return None
   }
-  if !(fetch_blob(image, manifest.config.digest, token, local_store)) {
+  if !fetch_blob(image, manifest.config.digest, token, local_store) {
     return None
   }
   for layer in manifest.layers {
-    if !(fetch_blob(image, layer.digest, token, local_store)) {
+    if !fetch_blob(image, layer.digest, token, local_store) {
       return None
     }
   }

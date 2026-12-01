@@ -1,6 +1,6 @@
 ///|
-test "rv64 load and run hello64-noC.elf" {
-  let data = @store.read_file("/tmp/hello64-noC.elf")
+test "rv64 load and run hello-rv64i.elf" {
+  let data = @store.read_file("fixtures/hello-rv64i.elf")
   assert_true(data.length() > 0)
   guard @rv64.parse_elf(data) is Some(elf) else { fail("ELF parse failed") }
   assert_true(elf.segments.length() > 0)
@@ -13,9 +13,7 @@ test "rv64 load and run hello64-noC.elf" {
 
 ///|
 test "rv64 load and run hello64 with C extension" {
-  let data = @store.read_file(
-    "/Users/mz/ghq/github.com/mizchi/wacon/fixtures/hello-rv64c.elf",
-  )
+  let data = @store.read_file("fixtures/hello-rv64c.elf")
   assert_true(data.length() > 0)
   let cpu = @rv64.Cpu::new(1024 * 1024)
   assert_true(cpu.load_elf(data))
@@ -26,9 +24,7 @@ test "rv64 load and run hello64 with C extension" {
 
 ///|
 test "rv64 load and run alpine static hello" {
-  let data = @store.read_file(
-    "/Users/mz/ghq/github.com/mizchi/wacon/fixtures/hello-alpine-static.elf",
-  )
+  let data = @store.read_file("fixtures/hello-alpine-static.elf")
   assert_true(data.length() > 0)
   let cpu = @rv64.Cpu::new(8 * 1024 * 1024) // 8MB
   assert_true(cpu.load_elf(data))
@@ -44,9 +40,7 @@ test "rv64 load and run alpine static hello" {
 
 ///|
 test "rv64 busybox echo hello" {
-  let data = @store.read_file(
-    "/Users/mz/ghq/github.com/mizchi/wacon/fixtures/busybox-rv64-static.elf",
-  )
+  let data = @store.read_file("fixtures/busybox-rv64-static.elf")
   assert_true(data.length() > 0)
   let cpu = @rv64.Cpu::new(16 * 1024 * 1024) // 16MB
   cpu.vfs.init_alpine()

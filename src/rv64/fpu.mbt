@@ -6,13 +6,13 @@
 /// FPU state - 32 floating-point registers
 pub(all) struct Fpu {
   regs : FixedArray[Int64] // f0-f31, stored as raw bits
-  mut fflags : Int // exception flags
-  mut frm : Int // rounding mode
+  mut fflags : Int32 // exception flags
+  mut frm : Int32 // rounding mode
 }
 
 ///|
 pub fn Fpu::new() -> Fpu {
-  { regs: FixedArray::make(32, 0L), fflags: 0, frm: 0 }
+  { regs: FixedArray::make(32, 0L), fflags: 0, frm: 0, }
 }
 
 ///|
@@ -142,11 +142,11 @@ pub fn Cpu::exec_float(self : Cpu, inst : Int64, inst_size : Int64) -> Unit {
 ///|
 fn exec_fop(
   cpu : Cpu,
-  funct7 : Int,
-  funct3 : Int,
-  rd : Int,
-  rs1 : Int,
-  rs2 : Int,
+  funct7 : Int32,
+  funct3 : Int32,
+  rd : Int32,
+  rs1 : Int32,
+  rs2 : Int32,
 ) -> Unit {
   match funct7 {
     // FADD.D
@@ -402,7 +402,7 @@ pub fn Cpu::exec_csr(self : Cpu, inst : Int64, inst_size : Int64) -> Unit {
 }
 
 ///|
-fn Cpu::read_csr(self : Cpu, csr : Int) -> Int64 {
+fn Cpu::read_csr(self : Cpu, csr : Int32) -> Int64 {
   match csr {
     1 => self.fpu.fflags.to_int64() // fflags
     2 => self.fpu.frm.to_int64() // frm
@@ -413,7 +413,7 @@ fn Cpu::read_csr(self : Cpu, csr : Int) -> Int64 {
 }
 
 ///|
-fn Cpu::write_csr(self : Cpu, csr : Int, val : Int64) -> Unit {
+fn Cpu::write_csr(self : Cpu, csr : Int32, val : Int64) -> Unit {
   match csr {
     1 => self.fpu.fflags = val.land(0x1FL).to_int()
     2 => self.fpu.frm = val.land(0x7L).to_int()

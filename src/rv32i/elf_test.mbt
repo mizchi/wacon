@@ -1,9 +1,7 @@
 ///|
 test "load and run hello-rv32i.elf" {
   // Read the compiled ELF file
-  let data = @store.read_file(
-    "/Users/mz/ghq/github.com/mizchi/wacon/fixtures/hello-rv32i.elf",
-  )
+  let data = @store.read_file("fixtures/hello-rv32i.elf")
   assert_true(data.length() > 0)
   // Parse ELF
   guard @rv32i.parse_elf(data) is Some(elf) else { fail("ELF parse failed") }

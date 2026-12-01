@@ -61,7 +61,7 @@ fn main {
   let args = parse_args(argv_str)
   let cpu = @rv64.Cpu::new(16 * 1024 * 1024) // 16MB
   cpu.vfs.init_alpine()
-  if !(cpu.load_elf(elf_data)) {
+  if !cpu.load_elf(elf_data) {
     js_write_stdout("Failed to load ELF\r\n")
     return
   }
@@ -88,16 +88,22 @@ fn main {
   let elf_info = @rv64.parse_elf(elf_data)
   match elf_info {
     Some(info) => {
+      let image_base = if info.elf_type == 3 { @rv64.pie_base } else { 0L }
       let mut compiled = 0
       for seg in info.segments {
-        let base = @rv64.pie_base + seg.vaddr
+        let base = image_base + seg.vaddr
         let mut pc = base
         let end = base + seg.file_size.to_int64()
         while pc < end {
           let (code, block_end) = @rv64.compile_block(cpu, pc)
-          js_install_block(pc.to_string(), code)
-          compiled += 1
-          pc = block_end
+          if block_end > pc {
+            js_install_block(pc.to_string(), code)
+            compiled += 1
+            pc = block_end
+          } else {
+            // Invalid instructions and padding consume no bytes in the compiler.
+            pc += 2L
+          }
         }
       }
       js_write_stdout("[JIT: " + compiled.to_string() + " blocks compiled]\r\n")
@@ -108,7 +114,7 @@ fn main {
   let _ = cpu.run_limit(200_000_000)
   // Output
   js_write_stdout(cpu.stdout)
-  if !(cpu.halted) {
+  if !cpu.halted {
     js_write_stdout("[timeout: 200M steps]\r\n")
   }
 }

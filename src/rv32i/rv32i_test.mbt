@@ -1,25 +1,25 @@
 ///|
 // Helper: encode I-type instruction
 fn encode_i(
-  opcode : UInt,
-  rd : UInt,
-  funct3 : UInt,
-  rs1 : UInt,
-  imm : UInt,
-) -> UInt {
+  opcode : UInt32,
+  rd : UInt32,
+  funct3 : UInt32,
+  rs1 : UInt32,
+  imm : UInt32,
+) -> UInt32 {
   opcode.lor(rd << 7).lor(funct3 << 12).lor(rs1 << 15).lor(imm << 20)
 }
 
 ///|
 // Helper: encode R-type instruction
 fn encode_r(
-  opcode : UInt,
-  rd : UInt,
-  funct3 : UInt,
-  rs1 : UInt,
-  rs2 : UInt,
-  funct7 : UInt,
-) -> UInt {
+  opcode : UInt32,
+  rd : UInt32,
+  funct3 : UInt32,
+  rs1 : UInt32,
+  rs2 : UInt32,
+  funct7 : UInt32,
+) -> UInt32 {
   opcode
   .lor(rd << 7)
   .lor(funct3 << 12)
@@ -30,7 +30,7 @@ fn encode_r(
 
 ///|
 // Helper: store u32 to bytes
-fn store_inst(cpu : @rv32i.Cpu, addr : UInt, inst : UInt) -> Unit {
+fn store_inst(cpu : @rv32i.Cpu, addr : UInt32, inst : UInt32) -> Unit {
   cpu.store_u32(addr, inst)
 }
 

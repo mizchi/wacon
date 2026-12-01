@@ -3,6 +3,5 @@ import {
   "mizchi/wacon/oci",
   "mizchi/wacon/store",
   "moonbitlang/async/http",
-  "moonbitlang/async/io",
   "moonbitlang/core/json",
 }

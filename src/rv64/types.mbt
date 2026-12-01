@@ -16,17 +16,17 @@ pub(all) struct Cpu {
   /// Halted flag
   mut halted : Bool
   /// Exit code
-  mut exit_code : Int
+  mut exit_code : Int32
   /// Syscall trace (for debugging)
   mut trace_syscalls : Bool
   syscall_trace : Array[Int64]
   /// Infinite loop detection
   mut last_syscall : Int64
-  mut repeat_count : Int
+  mut repeat_count : Int32
 }
 
 ///|
-pub fn Cpu::new(mem_size : Int) -> Cpu {
+pub fn Cpu::new(mem_size : Int32) -> Cpu {
   {
     regs: FixedArray::make(32, 0L),
     pc: 0L,

@@ -27,7 +27,7 @@ pub fn parse_descriptor(json : Json) -> @types.Descriptor? {
   guard obj.get("mediaType") is Some(String(mt)) else { return None }
   guard obj.get("digest") is Some(String(d)) else { return None }
   guard obj.get("size") is Some(Number(s, ..)) else { return None }
-  Some(@types.Descriptor::{ media_type: mt, digest: d, size: s.to_int64() })
+  Some(@types.Descriptor::{ media_type: mt, digest: d, size: s.to_int64(), })
 }
 
 ///|

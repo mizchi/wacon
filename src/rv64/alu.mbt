@@ -116,7 +116,7 @@ fn Cpu::exec_alu_rw(self : Cpu, inst : Int64, inst_size : Int64) -> Unit {
 }
 
 ///|
-fn exec_m64(f3 : Int, a : Int64, b : Int64) -> Int64 {
+fn exec_m64(f3 : Int32, a : Int64, b : Int64) -> Int64 {
   match f3 {
     0 => a * b
     1 => {
@@ -146,7 +146,7 @@ fn exec_m64(f3 : Int, a : Int64, b : Int64) -> Int64 {
 }
 
 ///|
-fn exec_m32w(f3 : Int, a : Int64, b : Int64) -> Int64 {
+fn exec_m32w(f3 : Int32, a : Int64, b : Int64) -> Int64 {
   let a32 = sext32(a.land(0xFFFF_FFFFL))
   let b32 = sext32(b.land(0xFFFF_FFFFL))
   match f3 {

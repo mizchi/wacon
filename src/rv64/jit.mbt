@@ -205,7 +205,7 @@ pub fn compile_inst(
 }
 
 ///|
-fn set_reg_js(rd : Int, expr : String) -> String {
+fn set_reg_js(rd : Int32, expr : String) -> String {
   if rd == 0 {
     "" // x0 is always 0, skip write
   } else {

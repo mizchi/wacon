@@ -1,17 +1,18 @@
 ///|
 /// Binary reader with cursor
+#derive(Debug)
 pub(all) struct Reader {
   data : Bytes
-  mut pos : Int
-} derive(Show)
-
-///|
-pub fn Reader::new(data : Bytes) -> Reader {
-  { data, pos: 0 }
+  mut pos : Int32
 }
 
 ///|
-pub fn Reader::remaining(self : Reader) -> Int {
+pub fn Reader::new(data : Bytes) -> Reader {
+  { data, pos: 0, }
+}
+
+///|
+pub fn Reader::remaining(self : Reader) -> Int32 {
   self.data.length() - self.pos
 }
 
@@ -23,7 +24,7 @@ pub fn Reader::read_byte(self : Reader) -> Byte {
 }
 
 ///|
-pub fn Reader::read_bytes(self : Reader, n : Int) -> Bytes {
+pub fn Reader::read_bytes(self : Reader, n : Int32) -> Bytes {
   let arr : Array[Byte] = []
   for i in 0..<n {
     arr.push(self.data[self.pos + i])
@@ -34,7 +35,7 @@ pub fn Reader::read_bytes(self : Reader, n : Int) -> Bytes {
 
 ///|
 /// Read unsigned LEB128 encoded integer
-pub fn Reader::read_u32(self : Reader) -> Int {
+pub fn Reader::read_u32(self : Reader) -> Int32 {
   let mut result = 0
   let mut shift = 0
   for ;; {
@@ -50,7 +51,7 @@ pub fn Reader::read_u32(self : Reader) -> Int {
 
 ///|
 /// Read signed LEB128 encoded integer
-pub fn Reader::read_i32(self : Reader) -> Int {
+pub fn Reader::read_i32(self : Reader) -> Int32 {
   let mut result = 0
   let mut shift = 0
   let mut b = 0
@@ -110,7 +111,7 @@ pub fn parse(data : Bytes) -> Module? {
   }
   let mut types : Array[FuncType] = []
   let mut imports : Array[Import] = []
-  let mut functions : Array[Int] = []
+  let mut functions : Array[Int32] = []
   let mut memories : Array[MemType] = []
   let mut exports : Array[Export] = []
   let mut codes : Array[FuncBody] = []
@@ -131,7 +132,7 @@ pub fn parse(data : Bytes) -> Module? {
     }
     r.pos = section_end
   }
-  Some(Module::{ types, imports, functions, memories, exports, codes, datas })
+  Some(Module::{ types, imports, functions, memories, exports, codes, datas, })
 }
 
 ///|
@@ -150,7 +151,7 @@ fn parse_type_section(r : Reader) -> Array[FuncType] {
     for _j in 0..<result_count {
       results.push(r.read_valtype())
     }
-    types.push(FuncType::{ params, results })
+    types.push(FuncType::{ params, results, })
   }
   types
 }
@@ -176,15 +177,15 @@ fn parse_import_section(r : Reader) -> Array[Import] {
       }
       _ => ImportDesc::Func(0)
     }
-    imports.push(Import::{ module_name, field_name, desc })
+    imports.push(Import::{ module_name, field_name, desc, })
   }
   imports
 }
 
 ///|
-fn parse_function_section(r : Reader) -> Array[Int] {
+fn parse_function_section(r : Reader) -> Array[Int32] {
   let count = r.read_u32()
-  let funcs : Array[Int] = []
+  let funcs : Array[Int32] = []
   for _i in 0..<count {
     funcs.push(r.read_u32())
   }
@@ -199,7 +200,7 @@ fn parse_memory_section(r : Reader) -> Array[MemType] {
     let flags = r.read_u32()
     let min = r.read_u32()
     let max = if flags.land(1) != 0 { Some(r.read_u32()) } else { None }
-    mems.push(MemType::{ min, max })
+    mems.push(MemType::{ min, max, })
   }
   mems
 }
@@ -219,7 +220,7 @@ fn parse_export_section(r : Reader) -> Array[Export] {
       _ => ExportKind::Func
     }
     let index = r.read_u32()
-    exports.push(Export::{ name, kind, index })
+    exports.push(Export::{ name, kind, index, })
   }
   exports
 }
@@ -241,14 +242,14 @@ fn parse_code_section(r : Reader) -> Array[FuncBody] {
       }
     }
     let code = parse_instructions(r, body_end)
-    bodies.push(FuncBody::{ locals, code })
+    bodies.push(FuncBody::{ locals, code, })
     r.pos = body_end
   }
   bodies
 }
 
 ///|
-fn parse_instructions(r : Reader, end : Int) -> Array[Instr] {
+fn parse_instructions(r : Reader, end : Int32) -> Array[Instr] {
   let instrs : Array[Instr] = []
   while r.pos < end {
     let opcode = r.read_byte().to_int()
@@ -311,7 +312,12 @@ fn parse_data_section(r : Reader) -> Array[DataSegment] {
     }
     let data_len = r.read_u32()
     let data = r.read_bytes(data_len)
-    datas.push(DataSegment::{ memory_index: 0, offset_expr, data })
+    datas.push(DataSegment::{ memory_index: 0, offset_expr, data, })
   }
   datas
+}
+
+///|
+pub impl Show for Reader with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

@@ -33,7 +33,7 @@ fn creg(bits : Int64) -> Int64 {
 
 ///|
 /// Quadrant 0: C.ADDI4SPN, C.LW, C.LD, C.SW, C.SD
-fn expand_q0(inst : Int64, funct3 : Int) -> Int64? {
+fn expand_q0(inst : Int64, funct3 : Int32) -> Int64? {
   match funct3 {
     // C.ADDI4SPN: addi rd', x2, nzuimm
     0 => {
@@ -145,7 +145,7 @@ fn expand_q0(inst : Int64, funct3 : Int) -> Int64? {
 
 ///|
 /// Quadrant 1: C.NOP, C.ADDI, C.ADDIW, C.LI, C.LUI/C.ADDI16SP, C.SRLI, C.SRAI, C.ANDI, C.SUB, C.XOR, C.OR, C.AND, C.SUBW, C.ADDW, C.J, C.BEQZ, C.BNEZ
-fn expand_q1(inst : Int64, funct3 : Int) -> Int64? {
+fn expand_q1(inst : Int64, funct3 : Int32) -> Int64? {
   match funct3 {
     // C.NOP / C.ADDI
     0 => {
@@ -534,7 +534,7 @@ fn expand_q1(inst : Int64, funct3 : Int) -> Int64? {
 
 ///|
 /// Quadrant 2: C.SLLI, C.LWSP, C.LDSP, C.JR, C.MV, C.EBREAK, C.JALR, C.ADD, C.SWSP, C.SDSP
-fn expand_q2(inst : Int64, funct3 : Int) -> Int64? {
+fn expand_q2(inst : Int64, funct3 : Int32) -> Int64? {
   match funct3 {
     // C.SLLI
     0 => {

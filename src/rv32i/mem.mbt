@@ -1,12 +1,12 @@
 ///|
 /// Load byte from memory
-pub fn Cpu::load_u8(self : Cpu, addr : UInt) -> UInt {
+pub fn Cpu::load_u8(self : Cpu, addr : UInt32) -> UInt32 {
   self.memory[addr.reinterpret_as_int()].to_int().reinterpret_as_uint()
 }
 
 ///|
 /// Load halfword (16-bit) from memory, little-endian
-pub fn Cpu::load_u16(self : Cpu, addr : UInt) -> UInt {
+pub fn Cpu::load_u16(self : Cpu, addr : UInt32) -> UInt32 {
   let a = addr.reinterpret_as_int()
   self.memory[a]
   .to_int()
@@ -16,7 +16,7 @@ pub fn Cpu::load_u16(self : Cpu, addr : UInt) -> UInt {
 
 ///|
 /// Load word (32-bit) from memory, little-endian
-pub fn Cpu::load_u32(self : Cpu, addr : UInt) -> UInt {
+pub fn Cpu::load_u32(self : Cpu, addr : UInt32) -> UInt32 {
   let a = addr.reinterpret_as_int()
   self.memory[a]
   .to_int()
@@ -28,7 +28,7 @@ pub fn Cpu::load_u32(self : Cpu, addr : UInt) -> UInt {
 
 ///|
 /// Store byte to memory
-pub fn Cpu::store_u8(self : Cpu, addr : UInt, val : UInt) -> Unit {
+pub fn Cpu::store_u8(self : Cpu, addr : UInt32, val : UInt32) -> Unit {
   self.memory[addr.reinterpret_as_int()] = val
     .land(0xFFU)
     .reinterpret_as_int()
@@ -37,7 +37,7 @@ pub fn Cpu::store_u8(self : Cpu, addr : UInt, val : UInt) -> Unit {
 
 ///|
 /// Store halfword (16-bit) to memory, little-endian
-pub fn Cpu::store_u16(self : Cpu, addr : UInt, val : UInt) -> Unit {
+pub fn Cpu::store_u16(self : Cpu, addr : UInt32, val : UInt32) -> Unit {
   let a = addr.reinterpret_as_int()
   self.memory[a] = val.land(0xFFU).reinterpret_as_int().to_byte()
   self.memory[a + 1] = (val >> 8).land(0xFFU).reinterpret_as_int().to_byte()
@@ -45,7 +45,7 @@ pub fn Cpu::store_u16(self : Cpu, addr : UInt, val : UInt) -> Unit {
 
 ///|
 /// Store word (32-bit) to memory, little-endian
-pub fn Cpu::store_u32(self : Cpu, addr : UInt, val : UInt) -> Unit {
+pub fn Cpu::store_u32(self : Cpu, addr : UInt32, val : UInt32) -> Unit {
   let a = addr.reinterpret_as_int()
   self.memory[a] = val.land(0xFFU).reinterpret_as_int().to_byte()
   self.memory[a + 1] = (val >> 8).land(0xFFU).reinterpret_as_int().to_byte()

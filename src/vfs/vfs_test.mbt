@@ -4,7 +4,7 @@ test "mkdir and resolve" {
   let bin = vfs.mkdir(0, "bin")
   assert_true(bin > 0)
   let resolved = vfs.resolve("/bin")
-  inspect(resolved, content="Some(1)")
+  debug_inspect(resolved, content="Some(1)")
 }
 
 ///|
@@ -64,7 +64,7 @@ test "alpine init" {
   assert_true(vfs.resolve("/etc/passwd") is Some(_))
   // /proc/self/exe -> /bin/busybox (symlink, target may not exist yet)
   let link = vfs.readlink("/proc/self/exe")
-  inspect(
+  debug_inspect(
     link,
     content=(
       #|Some("/bin/busybox")

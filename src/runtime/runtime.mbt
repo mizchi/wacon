@@ -4,12 +4,12 @@ extern "C" fn exec_ffi(cmd : Bytes) -> Bytes = "mizchi_wacon_runtime_exec"
 
 ///|
 #borrow(cmd)
-extern "C" fn system_ffi(cmd : Bytes) -> Int = "mizchi_wacon_runtime_system"
+extern "C" fn system_ffi(cmd : Bytes) -> Int32 = "mizchi_wacon_runtime_system"
 
 ///|
 fn str_to_c(s : String) -> Bytes {
   let encoded = @utf8.encode(s)
-  encoded.add(Bytes::new(1))
+  encoded.add(Bytes::make(1, b'\x00'))
 }
 
 ///|
@@ -19,16 +19,17 @@ fn bytes_to_str(b : Bytes) -> String {
 
 ///|
 /// Runtime configuration
+#derive(Debug, Eq)
 pub(all) struct RuntimeConfig {
   /// Path to wasmtime binary
   wasmtime_path : String
   /// Local store directory for OCI blobs
   store_dir : String
-} derive(Show, Eq)
+}
 
 ///|
 pub fn RuntimeConfig::default() -> RuntimeConfig {
-  { wasmtime_path: "wasmtime", store_dir: ".wacon/store" }
+  { wasmtime_path: "wasmtime", store_dir: ".wacon/store", }
 }
 
 ///|
@@ -36,7 +37,7 @@ pub fn RuntimeConfig::default() -> RuntimeConfig {
 pub fn blob_path(config : RuntimeConfig, digest : String) -> String {
   let parts = digest.split(":").collect()
   if parts.length() == 2 {
-    config.store_dir + "/" + parts[0].to_string() + "/" + parts[1].to_string()
+    config.store_dir + "/" + parts[0].to_owned() + "/" + parts[1].to_owned()
   } else {
     config.store_dir + "/" + digest
   }
@@ -57,7 +58,7 @@ pub fn exec_command(cmd : String) -> String {
 
 ///|
 /// Execute a command and return exit code
-pub fn system_command(cmd : String) -> Int {
+pub fn system_command(cmd : String) -> Int32 {
   system_ffi(str_to_c(cmd))
 }
 
@@ -66,4 +67,9 @@ pub fn system_command(cmd : String) -> Int {
 pub fn run_wasm(config : RuntimeConfig, wasm_path : String) -> String {
   let cmd = build_run_command(config, wasm_path)
   exec_command(cmd)
+}
+
+///|
+pub impl Show for RuntimeConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

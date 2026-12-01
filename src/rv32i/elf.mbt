@@ -4,19 +4,21 @@
 
 ///|
 /// ELF32 header info
+#derive(Debug, Eq)
 pub(all) struct ElfInfo {
-  entry : UInt
+  entry : UInt32
   segments : Array[ElfSegment]
-} derive(Show, Eq)
+}
 
 ///|
 /// Loadable segment
+#derive(Debug, Eq)
 pub(all) struct ElfSegment {
-  vaddr : UInt
-  file_offset : Int
-  file_size : Int
-  mem_size : Int
-} derive(Show, Eq)
+  vaddr : UInt32
+  file_offset : Int32
+  file_size : Int32
+  mem_size : Int32
+}
 
 ///|
 /// Parse ELF32 header and program headers
@@ -76,7 +78,7 @@ pub fn parse_elf(data : Bytes) -> ElfInfo? {
       mem_size: p_memsz,
     })
   }
-  Some(ElfInfo::{ entry, segments })
+  Some(ElfInfo::{ entry, segments, })
 }
 
 ///|
@@ -105,7 +107,7 @@ pub fn Cpu::load_elf(self : Cpu, data : Bytes) -> Bool {
 }
 
 ///|
-fn read_u16_le(data : Bytes, off : Int) -> UInt {
+fn read_u16_le(data : Bytes, off : Int32) -> UInt32 {
   data[off]
   .to_int()
   .reinterpret_as_uint()
@@ -113,11 +115,21 @@ fn read_u16_le(data : Bytes, off : Int) -> UInt {
 }
 
 ///|
-fn read_u32_le(data : Bytes, off : Int) -> UInt {
+fn read_u32_le(data : Bytes, off : Int32) -> UInt32 {
   data[off]
   .to_int()
   .reinterpret_as_uint()
   .lor(data[off + 1].to_int().reinterpret_as_uint() << 8)
   .lor(data[off + 2].to_int().reinterpret_as_uint() << 16)
   .lor(data[off + 3].to_int().reinterpret_as_uint() << 24)
+}
+
+///|
+pub impl Show for ElfInfo with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ElfSegment with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

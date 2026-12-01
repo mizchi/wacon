@@ -2,9 +2,9 @@
 /// RISC-V 32-bit CPU state
 pub(all) struct Cpu {
   /// 32 general-purpose registers (x0 is always 0)
-  regs : FixedArray[UInt]
+  regs : FixedArray[UInt32]
   /// Program counter
-  mut pc : UInt
+  mut pc : UInt32
   /// Memory (flat byte array)
   memory : FixedArray[Byte]
   /// Captured stdout
@@ -12,12 +12,12 @@ pub(all) struct Cpu {
   /// Halted flag
   mut halted : Bool
   /// Exit code
-  mut exit_code : Int
+  mut exit_code : Int32
 }
 
 ///|
 /// Create a new CPU with given memory size
-pub fn Cpu::new(mem_size : Int) -> Cpu {
+pub fn Cpu::new(mem_size : Int32) -> Cpu {
   {
     regs: FixedArray::make(32, 0U),
     pc: 0U,
@@ -36,7 +36,7 @@ pub fn Cpu::default() -> Cpu {
 
 ///|
 /// Load a program into memory at given address
-pub fn Cpu::load(self : Cpu, addr : UInt, data : Bytes) -> Unit {
+pub fn Cpu::load(self : Cpu, addr : UInt32, data : Bytes) -> Unit {
   for i in 0..<data.length() {
     self.memory[addr.reinterpret_as_int() + i] = data[i]
   }
@@ -44,12 +44,12 @@ pub fn Cpu::load(self : Cpu, addr : UInt, data : Bytes) -> Unit {
 
 ///|
 /// Set program counter
-pub fn Cpu::set_pc(self : Cpu, addr : UInt) -> Unit {
+pub fn Cpu::set_pc(self : Cpu, addr : UInt32) -> Unit {
   self.pc = addr
 }
 
 ///|
 /// Set stack pointer (x2/sp)
-pub fn Cpu::set_sp(self : Cpu, addr : UInt) -> Unit {
+pub fn Cpu::set_sp(self : Cpu, addr : UInt32) -> Unit {
   self.regs[2] = addr
 }

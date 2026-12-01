@@ -1,6 +1,6 @@
 name = "mizchi/wacon"
 
-version = "0.1.1"
+version = "0.1.2"
 
 import {
   "moonbitlang/async@0.22.11",

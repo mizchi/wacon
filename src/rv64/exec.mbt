@@ -11,7 +11,7 @@ fn sext32(val : Int64) -> Int64 {
 
 ///|
 /// Sign-extend from arbitrary bit
-fn sign_ext(val : Int64, bit : Int) -> Int64 {
+fn sign_ext(val : Int64, bit : Int32) -> Int64 {
   let mask = 1L << bit
   if val.land(mask) != 0L {
     val.lor(-1L << bit)
@@ -21,7 +21,7 @@ fn sign_ext(val : Int64, bit : Int) -> Int64 {
 }
 
 ///|
-fn rd(inst : Int64) -> Int {
+fn rd(inst : Int64) -> Int32 {
   (inst.reinterpret_as_uint64() >> 7)
   .reinterpret_as_int64()
   .land(0x1FL)
@@ -29,7 +29,7 @@ fn rd(inst : Int64) -> Int {
 }
 
 ///|
-fn rs1(inst : Int64) -> Int {
+fn rs1(inst : Int64) -> Int32 {
   (inst.reinterpret_as_uint64() >> 15)
   .reinterpret_as_int64()
   .land(0x1FL)
@@ -37,7 +37,7 @@ fn rs1(inst : Int64) -> Int {
 }
 
 ///|
-fn rs2(inst : Int64) -> Int {
+fn rs2(inst : Int64) -> Int32 {
   (inst.reinterpret_as_uint64() >> 20)
   .reinterpret_as_int64()
   .land(0x1FL)
@@ -45,7 +45,7 @@ fn rs2(inst : Int64) -> Int {
 }
 
 ///|
-fn funct3(inst : Int64) -> Int {
+fn funct3(inst : Int64) -> Int32 {
   (inst.reinterpret_as_uint64() >> 12)
   .reinterpret_as_int64()
   .land(0x7L)
@@ -53,7 +53,7 @@ fn funct3(inst : Int64) -> Int {
 }
 
 ///|
-fn funct7(inst : Int64) -> Int {
+fn funct7(inst : Int64) -> Int32 {
   (inst.reinterpret_as_uint64() >> 25).reinterpret_as_int64().to_int()
 }
 
@@ -104,19 +104,19 @@ fn imm_j(inst : Int64) -> Int64 {
 
 ///|
 /// Logical shift right (unsigned) helper
-fn ushr(val : Int64, n : Int) -> Int64 {
+fn ushr(val : Int64, n : Int32) -> Int64 {
   (val.reinterpret_as_uint64() >> n).reinterpret_as_int64()
 }
 
 ///|
-fn Cpu::set_reg(self : Cpu, idx : Int, val : Int64) -> Unit {
+fn Cpu::set_reg(self : Cpu, idx : Int32, val : Int64) -> Unit {
   if idx != 0 {
     self.regs[idx] = val
   }
 }
 
 ///|
-fn Cpu::get_reg(self : Cpu, idx : Int) -> Int64 {
+fn Cpu::get_reg(self : Cpu, idx : Int32) -> Int64 {
   self.regs[idx]
 }
 
@@ -143,20 +143,20 @@ pub fn Cpu::step(self : Cpu) -> Bool {
     (4L, raw)
   }
   self.dispatch(inst.land(0x7FL).to_int(), inst, inst_size)
-  !(self.halted)
+  !self.halted
 }
 
 ///|
 pub fn Cpu::run(self : Cpu) -> Unit {
   for ;; {
-    if !(self.step()) {
+    if !self.step() {
       break
     }
   }
 }
 
 ///|
-pub fn Cpu::run_limit(self : Cpu, max_steps : Int) -> Int {
+pub fn Cpu::run_limit(self : Cpu, max_steps : Int32) -> Int32 {
   let mut steps = 0
   // Batch execution: check halted less frequently
   let batch = 1024
@@ -210,7 +210,12 @@ fn Cpu::exec_inst(self : Cpu, inst : Int64, inst_size : Int64) -> Unit {
 }
 
 ///|
-fn Cpu::dispatch(self : Cpu, op : Int, inst : Int64, inst_size : Int64) -> Unit {
+fn Cpu::dispatch(
+  self : Cpu,
+  op : Int32,
+  inst : Int64,
+  inst_size : Int64,
+) -> Unit {
   match op {
     0x37 => {
       self.set_reg(rd(inst), imm_u(inst))

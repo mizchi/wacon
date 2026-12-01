@@ -1,10 +1,14 @@
 ///|
 #borrow(path)
-extern "C" fn mkdir_p_ffi(path : Bytes) -> Int = "mizchi_wacon_store_mkdir_p"
+extern "C" fn mkdir_p_ffi(path : Bytes) -> Int32 = "mizchi_wacon_store_mkdir_p"
 
 ///|
 #borrow(path, data)
-extern "C" fn write_file_ffi(path : Bytes, data : Bytes, data_len : Int) -> Int = "mizchi_wacon_store_write_file"
+extern "C" fn write_file_ffi(
+  path : Bytes,
+  data : Bytes,
+  data_len : Int32,
+) -> Int32 = "mizchi_wacon_store_write_file"
 
 ///|
 #borrow(path)
@@ -12,12 +16,12 @@ extern "C" fn read_file_ffi(path : Bytes) -> Bytes = "mizchi_wacon_store_read_fi
 
 ///|
 #borrow(path)
-extern "C" fn file_exists_ffi(path : Bytes) -> Int = "mizchi_wacon_store_file_exists"
+extern "C" fn file_exists_ffi(path : Bytes) -> Int32 = "mizchi_wacon_store_file_exists"
 
 ///|
 fn str_to_c(s : String) -> Bytes {
   let encoded = @utf8.encode(s)
-  encoded.add(Bytes::new(1))
+  encoded.add(Bytes::make(1, b'\x00'))
 }
 
 ///|
@@ -28,9 +32,10 @@ pub fn read_file(path : String) -> Bytes {
 
 ///|
 /// Store configuration
+#derive(Debug, Eq)
 pub(all) struct Store {
   root : String
-} derive(Show, Eq)
+}
 
 ///|
 pub fn Store::new(root : String) -> Store {
@@ -46,7 +51,7 @@ pub fn Store::default() -> Store {
 pub fn Store::blob_path(self : Store, digest : String) -> String {
   let parts = digest.split(":").collect()
   if parts.length() == 2 {
-    self.root + "/" + parts[0].to_string() + "/" + parts[1].to_string()
+    self.root + "/" + parts[0].to_owned() + "/" + parts[1].to_owned()
   } else {
     self.root + "/" + digest
   }
@@ -68,7 +73,7 @@ pub fn Store::put_blob(self : Store, digest : String, data : Bytes) -> Bool {
 
 ///|
 pub fn Store::get_blob(self : Store, digest : String) -> Bytes? {
-  if !(self.has_blob(digest)) {
+  if !self.has_blob(digest) {
     return None
   }
   let path = self.blob_path(digest)
@@ -110,6 +115,11 @@ fn dirname(path : String) -> String {
   if last_slash <= 0 {
     "."
   } else {
-    path.view(start_offset=0, end_offset=last_slash).to_string()
+    path.exact_view(start=0, end=last_slash).to_owned()
   }
+}
+
+///|
+pub impl Show for Store with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

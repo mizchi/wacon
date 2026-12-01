@@ -1,21 +1,23 @@
 ///|
 /// ELF64 header info
+#derive(Debug, Eq)
 pub(all) struct ElfInfo {
   entry : Int64
-  elf_type : Int // ET_EXEC=2, ET_DYN=3
+  elf_type : Int32 // ET_EXEC=2, ET_DYN=3
   segments : Array[ElfSegment]
-  rela_offset : Int
-  rela_size : Int
-  rela_ent : Int
-} derive(Show, Eq)
+  rela_offset : Int32
+  rela_size : Int32
+  rela_ent : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ElfSegment {
   vaddr : Int64
-  file_offset : Int
-  file_size : Int
-  mem_size : Int
-} derive(Show, Eq)
+  file_offset : Int32
+  file_size : Int32
+  mem_size : Int32
+}
 
 ///|
 /// Parse ELF64 for RISC-V
@@ -83,7 +85,7 @@ pub fn parse_elf(data : Bytes) -> ElfInfo? {
       }
     }
   }
-  Some(ElfInfo::{ entry, elf_type, segments, rela_offset, rela_size, rela_ent })
+  Some(ElfInfo::{ entry, elf_type, segments, rela_offset, rela_size, rela_ent, })
 }
 
 ///|
@@ -148,7 +150,7 @@ pub fn Cpu::load_elf(self : Cpu, data : Bytes) -> Bool {
 }
 
 ///|
-fn read16(data : Bytes, off : Int) -> Int64 {
+fn read16(data : Bytes, off : Int32) -> Int64 {
   data[off]
   .to_int()
   .to_int64()
@@ -157,7 +159,7 @@ fn read16(data : Bytes, off : Int) -> Int64 {
 }
 
 ///|
-fn read32(data : Bytes, off : Int) -> Int64 {
+fn read32(data : Bytes, off : Int32) -> Int64 {
   data[off]
   .to_int()
   .to_int64()
@@ -168,8 +170,18 @@ fn read32(data : Bytes, off : Int) -> Int64 {
 }
 
 ///|
-fn read64(data : Bytes, off : Int) -> Int64 {
+fn read64(data : Bytes, off : Int32) -> Int64 {
   read32(data, off)
   .land(0xFFFF_FFFFL)
   .lor(read32(data, off + 4).land(0xFFFF_FFFFL) << 32)
+}
+
+///|
+pub impl Show for ElfInfo with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ElfSegment with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Install Wasmtime
+        run: |
+          cd "$RUNNER_TEMP"
+          archive=wasmtime-v36.0.2-x86_64-linux.tar.xz
+          curl -fsSLO "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.2/$archive"
+          echo "b982d71407b70633707bab9b7bdcaa4a37b98cd2ed55094f864a9ec7bcf0c40d  $archive" | sha256sum --check
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/${archive%.tar.xz}" >> "$GITHUB_PATH"
+      - run: moon update
+      - run: moon check --target native --deny-warn
+      - run: moon build --target native --release
+      - run: moon test --target native
+      - name: Exercise the browser bundle with BusyBox
+        run: |
+          moon build --target js --release src/cmd/wasm
+          cmp _build/js/release/build/cmd/wasm/wasm.js docs/wacon.js
+          timeout 45s node scripts/smoke-browser.mjs

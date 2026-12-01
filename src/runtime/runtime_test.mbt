@@ -21,9 +21,8 @@ test "exec_command echo" {
 }
 
 ///|
-test "run_wasm with WAT file" {
-  // wasmtime can run .wat files directly
+test "run_wasm with a WAT fixture" {
   let config = @runtime.RuntimeConfig::default()
-  let output = @runtime.run_wasm(config, "/tmp/hello.wat")
+  let output = @runtime.run_wasm(config, "fixtures/hello.wat")
   inspect(output, content="hello from wacon\n")
 }

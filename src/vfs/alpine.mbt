@@ -25,8 +25,8 @@ pub fn Vfs::init_alpine(self : Vfs) -> Unit {
   }
   ignore(self.mksymlink(usr_bin, "env", "/bin/busybox"))
   // /dev
-  ignore(self.mkfile(dev, "null", Bytes::new(0)))
-  ignore(self.mkfile(dev, "zero", Bytes::new(0)))
+  ignore(self.mkfile(dev, "null", b""))
+  ignore(self.mkfile(dev, "zero", b""))
   ignore(self.mkfile_str(dev, "tty", ""))
   // /etc
   ignore(self.mkfile_str(etc, "passwd", "root:x:0:0:root:/root:/bin/sh\n"))

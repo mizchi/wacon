@@ -3,21 +3,21 @@
 pub fn Vfs::new() -> Vfs {
   let root = Inode::{
     itype: Dir,
-    data: Bytes::new(0),
+    data: b"",
     link_target: "",
     children: {},
     mode: 0o755,
   }
-  { inodes: [root], fds: {}, next_fd: 10, cwd: 0 }
+  { inodes: [root], fds: {}, next_fd: 10, cwd: 0, }
 }
 
 ///|
 /// Create a directory, return inode index
-pub fn Vfs::mkdir(self : Vfs, parent : Int, name : String) -> Int {
+pub fn Vfs::mkdir(self : Vfs, parent : Int32, name : String) -> Int32 {
   let idx = self.inodes.length()
   let inode = Inode::{
     itype: Dir,
-    data: Bytes::new(0),
+    data: b"",
     link_target: "",
     children: {},
     mode: 0o755,
@@ -31,10 +31,10 @@ pub fn Vfs::mkdir(self : Vfs, parent : Int, name : String) -> Int {
 /// Create a file with content, return inode index
 pub fn Vfs::mkfile(
   self : Vfs,
-  parent : Int,
+  parent : Int32,
   name : String,
   data : Bytes,
-) -> Int {
+) -> Int32 {
   let idx = self.inodes.length()
   let inode = Inode::{
     itype: File,
@@ -52,10 +52,10 @@ pub fn Vfs::mkfile(
 /// Create a file from string
 pub fn Vfs::mkfile_str(
   self : Vfs,
-  parent : Int,
+  parent : Int32,
   name : String,
   content : String,
-) -> Int {
+) -> Int32 {
   self.mkfile(parent, name, @utf8.encode(content))
 }
 
@@ -63,14 +63,14 @@ pub fn Vfs::mkfile_str(
 /// Create a symlink
 pub fn Vfs::mksymlink(
   self : Vfs,
-  parent : Int,
+  parent : Int32,
   name : String,
   target : String,
-) -> Int {
+) -> Int32 {
   let idx = self.inodes.length()
   let inode = Inode::{
     itype: Symlink,
-    data: Bytes::new(0),
+    data: b"",
     link_target: target,
     children: {},
     mode: 0o777,
@@ -82,7 +82,7 @@ pub fn Vfs::mksymlink(
 
 ///|
 /// Create directories recursively (mkdir -p)
-pub fn Vfs::mkdir_p(self : Vfs, path : String) -> Int {
+pub fn Vfs::mkdir_p(self : Vfs, path : String) -> Int32 {
   let parts = split_path(path)
   let mut current = 0 // root
   for part in parts {
@@ -99,17 +99,17 @@ pub fn Vfs::mkdir_p(self : Vfs, path : String) -> Int {
 
 ///|
 /// Resolve a path to inode index, following symlinks
-pub fn Vfs::resolve(self : Vfs, path : String) -> Int? {
+pub fn Vfs::resolve(self : Vfs, path : String) -> Int32? {
   self.resolve_from(self.cwd, path, 0)
 }
 
 ///|
 fn Vfs::resolve_from(
   self : Vfs,
-  start : Int,
+  start : Int32,
   path : String,
-  depth : Int,
-) -> Int? {
+  depth : Int32,
+) -> Int32? {
   if depth > 16 {
     return None // symlink loop
   }
@@ -155,7 +155,12 @@ fn Vfs::resolve_from(
 
 ///|
 /// Open a file, return fd
-pub fn Vfs::open(self : Vfs, dir_fd : Int, path : String, flags : Int) -> Int {
+pub fn Vfs::open(
+  self : Vfs,
+  dir_fd : Int32,
+  path : String,
+  flags : Int32,
+) -> Int32 {
   let start = if dir_fd == at_fdcwd { self.cwd } else { dir_fd }
   let resolved = self.resolve_from(start, path, 0)
   match resolved {
@@ -181,18 +186,18 @@ pub fn Vfs::open(self : Vfs, dir_fd : Int, path : String, flags : Int) -> Int {
 
 ///|
 /// Read from an open file descriptor
-pub fn Vfs::read(self : Vfs, fd : Int, count : Int) -> (Bytes, Int) {
+pub fn Vfs::read(self : Vfs, fd : Int32, count : Int32) -> (Bytes, Int32) {
   match self.fds.get(fd) {
-    None => (Bytes::new(0), -9) // -EBADF
+    None => (b"", -9) // -EBADF
     Some(of) => {
       let inode = self.inodes[of.inode_idx]
       if inode.itype != File {
-        return (Bytes::new(0), -21) // -EISDIR
+        return (b"", -21) // -EISDIR
       }
       let remaining = inode.data.length() - of.offset
       let to_read = if count < remaining { count } else { remaining }
       if to_read <= 0 {
-        return (Bytes::new(0), 0) // EOF
+        return (b"", 0) // EOF
       }
       let buf : Array[Byte] = []
       for i in 0..<to_read {
@@ -206,7 +211,7 @@ pub fn Vfs::read(self : Vfs, fd : Int, count : Int) -> (Bytes, Int) {
 
 ///|
 /// Close a file descriptor
-pub fn Vfs::close(self : Vfs, fd : Int) -> Int {
+pub fn Vfs::close(self : Vfs, fd : Int32) -> Int32 {
   if self.fds.contains(fd) {
     self.fds.remove(fd)
     0
@@ -217,7 +222,7 @@ pub fn Vfs::close(self : Vfs, fd : Int) -> Int {
 
 ///|
 /// Get file stat info
-pub fn Vfs::fstat(self : Vfs, fd : Int) -> (Int, Int, Int) {
+pub fn Vfs::fstat(self : Vfs, fd : Int32) -> (Int32, Int32, Int32) {
   // Returns (errno, mode, size)
   match self.fds.get(fd) {
     None => (-9, 0, 0)
@@ -235,7 +240,7 @@ pub fn Vfs::fstat(self : Vfs, fd : Int) -> (Int, Int, Int) {
 
 ///|
 /// Stat a path
-pub fn Vfs::stat(self : Vfs, path : String) -> (Int, Int, Int) {
+pub fn Vfs::stat(self : Vfs, path : String) -> (Int32, Int32, Int32) {
   match self.resolve(path) {
     None => (-2, 0, 0) // -ENOENT
     Some(idx) => {
@@ -252,7 +257,7 @@ pub fn Vfs::stat(self : Vfs, path : String) -> (Int, Int, Int) {
 
 ///|
 /// Get directory entries: returns array of (name, inode_type)
-pub fn Vfs::readdir(self : Vfs, fd : Int) -> Array[(String, InodeType)] {
+pub fn Vfs::readdir(self : Vfs, fd : Int32) -> Array[(String, InodeType)] {
   match self.fds.get(fd) {
     None => []
     Some(of) => {
@@ -315,7 +320,12 @@ pub fn Vfs::readlink(self : Vfs, path : String) -> String? {
 
 ///|
 /// Seek on open file
-pub fn Vfs::lseek(self : Vfs, fd : Int, offset : Int, whence : Int) -> Int {
+pub fn Vfs::lseek(
+  self : Vfs,
+  fd : Int32,
+  offset : Int32,
+  whence : Int32,
+) -> Int32 {
   match self.fds.get(fd) {
     None => -9
     Some(of) => {

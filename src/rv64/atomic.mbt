@@ -37,8 +37,8 @@ pub fn Cpu::exec_atomic(self : Cpu, inst : Int64, inst_size : Int64) -> Unit {
 ///|
 fn exec_atomic_w(
   cpu : Cpu,
-  funct5 : Int,
-  rd : Int,
+  funct5 : Int32,
+  rd : Int32,
   addr : Int64,
   src : Int64,
 ) -> Unit {
@@ -118,8 +118,8 @@ fn exec_atomic_w(
 ///|
 fn exec_atomic_d(
   cpu : Cpu,
-  funct5 : Int,
-  rd : Int,
+  funct5 : Int32,
+  rd : Int32,
   addr : Int64,
   src : Int64,
 ) -> Unit {

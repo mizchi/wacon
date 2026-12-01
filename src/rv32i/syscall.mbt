@@ -38,7 +38,7 @@ pub fn Cpu::handle_ecall(self : Cpu) -> Unit {
 
 ///|
 /// Read a string from memory
-fn Cpu::read_string(self : Cpu, addr : UInt, len : Int) -> String {
+fn Cpu::read_string(self : Cpu, addr : UInt32, len : Int32) -> String {
   let bytes : Array[Byte] = []
   for i in 0..<len {
     bytes.push(self.memory[addr.reinterpret_as_int() + i])

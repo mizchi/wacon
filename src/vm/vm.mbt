@@ -1,12 +1,13 @@
 ///|
 /// WASM runtime value
+#derive(Debug, Eq)
 pub(all) enum Value {
-  I32(Int)
+  I32(Int32)
   I64(Int64)
-} derive(Show, Eq)
+}
 
 ///|
-fn Value::as_i32(self : Value) -> Int {
+fn Value::as_i32(self : Value) -> Int32 {
   match self {
     I32(v) => v
     I64(v) => v.to_int()
@@ -24,7 +25,7 @@ pub(all) struct VM {
   memory : FixedArray[Byte]
   stack : Array[Value]
   /// Function index -> host function
-  host_funcs : Map[Int, (VM, Array[Value]) -> Value?]
+  host_funcs : Map[Int32, (VM, Array[Value]) -> Value?]
   /// Captured stdout output
   mut stdout : String
 }
@@ -39,7 +40,7 @@ pub fn VM::new(module_ : @wasm.Module) -> VM {
   }
   let mem_size = mem_pages * 65536
   let memory = FixedArray::make(mem_size, b'\x00')
-  let vm = VM::{ module_, memory, stack: [], host_funcs: {}, stdout: "" }
+  let vm = VM::{ module_, memory, stack: [], host_funcs: {}, stdout: "", }
   // Initialize data segments
   for seg in module_.datas {
     let offset = eval_const_expr(seg.offset_expr)
@@ -51,7 +52,7 @@ pub fn VM::new(module_ : @wasm.Module) -> VM {
 }
 
 ///|
-fn eval_const_expr(instrs : Array[@wasm.Instr]) -> Int {
+fn eval_const_expr(instrs : Array[@wasm.Instr]) -> Int32 {
   for instr in instrs {
     match instr {
       I32Const(v) => return v
@@ -65,7 +66,7 @@ fn eval_const_expr(instrs : Array[@wasm.Instr]) -> Int {
 /// Register a host function
 pub fn VM::register_host(
   self : VM,
-  func_index : Int,
+  func_index : Int32,
   f : (VM, Array[Value]) -> Value?,
 ) -> Unit {
   self.host_funcs[func_index] = f
@@ -97,7 +98,7 @@ pub fn VM::run_start(self : VM) -> Unit {
 
 ///|
 /// Call a function by index
-pub fn VM::call_func(self : VM, func_index : Int) -> Unit {
+pub fn VM::call_func(self : VM, func_index : Int32) -> Unit {
   // Check if it's a host function
   if self.host_funcs.contains(func_index) {
     let host_fn = self.host_funcs[func_index]
@@ -240,7 +241,7 @@ fn VM::exec(
 
 ///|
 /// Load i32 from memory (little-endian)
-pub fn VM::mem_load_i32(self : VM, addr : Int) -> Int {
+pub fn VM::mem_load_i32(self : VM, addr : Int32) -> Int32 {
   self.memory[addr]
   .to_int()
   .lor(self.memory[addr + 1].to_int() << 8)
@@ -250,7 +251,7 @@ pub fn VM::mem_load_i32(self : VM, addr : Int) -> Int {
 
 ///|
 /// Store i32 to memory (little-endian)
-pub fn VM::mem_store_i32(self : VM, addr : Int, val : Int) -> Unit {
+pub fn VM::mem_store_i32(self : VM, addr : Int32, val : Int32) -> Unit {
   self.memory[addr] = val.land(0xFF).to_byte()
   self.memory[addr + 1] = (val >> 8).land(0xFF).to_byte()
   self.memory[addr + 2] = (val >> 16).land(0xFF).to_byte()
@@ -259,10 +260,15 @@ pub fn VM::mem_store_i32(self : VM, addr : Int, val : Int) -> Unit {
 
 ///|
 /// Read a string from memory
-pub fn VM::mem_read_string(self : VM, addr : Int, len : Int) -> String {
+pub fn VM::mem_read_string(self : VM, addr : Int32, len : Int32) -> String {
   let bytes : Array[Byte] = []
   for i in 0..<len {
     bytes.push(self.memory[addr + i])
   }
   @utf8.decode_lossy(Bytes::from_array(bytes[:])[:])
+}
+
+///|
+pub impl Show for Value with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }
